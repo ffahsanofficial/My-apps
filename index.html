@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>APK Downloads</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f6f7fb;--card:#ffffff;--fg:#1a1d29;--muted:#5d6475;--line:#e3e6ef;--accent:#ff8a1f;--accent-fg:#1d1200;--ok:#1f9d55}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#12141c;--card:#1b1e29;--fg:#eef0f6;--muted:#9aa2b5;--line:#2b3040;--accent:#ffa24a;--accent-fg:#1d1200;--ok:#4ade80}}
+:root[data-theme="dark"]{--bg:#12141c;--card:#1b1e29;--fg:#eef0f6;--muted:#9aa2b5;--line:#2b3040;--accent:#ffa24a;--accent-fg:#1d1200;--ok:#4ade80}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.55}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:52px;height:52px;border-radius:14px;background:var(--accent);display:grid;place-items:center;font-size:30px}
+h1{font-size:24px;margin:0}
+.tag{margin:0;color:var(--muted);font-size:14px}
+.icon-btn{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:8px 12px;font-size:14px;cursor:pointer}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.tab{text-decoration:none;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-weight:600;font-size:15px}
+.tab.active{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+h2{font-size:18px;margin:28px 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.latest{border:2px solid var(--accent)}
+.row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ver{font-size:20px;font-weight:700;margin:0}
+.meta{color:var(--muted);font-size:14px;margin:2px 0 0}
+.badge{display:inline-block;background:var(--ok);color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;margin-left:8px;vertical-align:middle}
+.notes{margin:10px 0 0;padding-left:20px}
+.btn{display:inline-block;background:var(--accent);color:var(--accent-fg);font-weight:700;text-decoration:none;border-radius:999px;padding:12px 22px;font-size:16px}
+button.btn{border:0;cursor:pointer;font-family:inherit}
+.btn.off{background:var(--line);color:var(--muted);cursor:default}
+.list{display:flex;flex-direction:column;gap:12px}
+ol{margin:0;padding-left:22px}
+li{margin:6px 0}
+.warn{color:var(--muted);font-size:14px;margin-top:10px}
+footer{margin-top:32px;text-align:center;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo" id="logo" aria-hidden="true"></div>
+      <div><h1 id="appname"></h1><p class="tag" id="apptag"></p></div>
+    </div>
+    <div>
+      <button class="icon-btn" id="share">Share</button>
+      <button class="icon-btn" id="theme" aria-label="Theme badlein">🌓</button>
+    </div>
+  </header>
+  <nav class="tabs" id="tabs" aria-label="Apps"></nav>
+
+  <h2>Naya version</h2>
+  <div id="latest"></div>
+
+  <h2>Saare versions</h2>
+  <div class="list" id="all"></div>
+
+  <h2>Install kaise karein</h2>
+  <div class="card">
+    <ol>
+      <li>Upar <b>Download APK</b> dabayein. Chrome “ye file nuksan pahuncha sakti hai” jaisa warning dikhaye to <b>Keep</b> (ya Download anyway) chunein.</li>
+      <li>Download hone ke baad notification ya Files app ke Downloads folder se <b>.apk</b> file par tap karein.</li>
+      <li>Agar “Install unknown apps” ka message aaye, to us app ke liye <b>Allow</b> kar dein, phir wapas aakar APK par dobara tap karein.</li>
+      <li><b>Install</b> dabayein, phir <b>Open</b>.</li>
+    </ol>
+    <p class="warn">Ye apps Play Store se nahi hain, isliye phone “Play Protect” ka warning dikha sakta hai. Aap “Install anyway” chun sakte hain.</p>
+  </div>
+
+  <footer>APK downloads</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const APPS=[
+ {id:'papa',name:'Papa Chaser',emoji:'🏃',tag:'Android game',versions:[{v:'2.1',date:'6 Dec 2026',size:'0.8 MB',apk:'papa-chaser-v2.1.apk',notes:['Papa Chaser v2.1 (Android APK)']}]},
+ {id:'calc',name:'Stonec Calc',emoji:'🧮',tag:'Android app',versions:[{v:'1.1',date:'6 Dec 2026',size:'0.9 MB',apk:'stonec-calc-v1.1.apk',notes:['Stonec Calc v1.1 (Android APK)']}]}
+];
+
+function dlButton(x){
+  if(x.apk){
+    const a=document.createElement('a');a.className='btn';a.href=x.apk;a.setAttribute('download','');
+    a.textContent='⬇ Download APK';return a;
+  }
+  if(typeof x.url==='string'&&x.url.startsWith('https://')){
+    const a=document.createElement('a');a.className='btn';a.href=x.url;a.target='_blank';a.rel='noopener';
+    a.textContent='⬇ Download APK';return a;
+  }
+  const s=document.createElement('span');s.className='btn off';s.textContent='Link jald aayega';return s;
+}
+function card(x,isLatest){
+  const c=document.createElement('div');c.className='card'+(isLatest?' latest':'');
+  const row=document.createElement('div');row.className='row';
+  const left=document.createElement('div');
+  const h=document.createElement('p');h.className='ver';h.textContent='Version '+x.v;
+  if(isLatest){const b=document.createElement('span');b.className='badge';b.textContent='LATEST';h.appendChild(b)}
+  const m=document.createElement('p');m.className='meta';m.textContent=x.date+(x.size?' · '+x.size:'');
+  left.append(h,m);row.append(left,dlButton(x));c.appendChild(row);
+
+  if(x.notes&&x.notes.length){
+    const ul=document.createElement('ul');ul.className='notes';
+    x.notes.forEach(n=>{const li=document.createElement('li');li.textContent=n;ul.appendChild(li)});
+    c.appendChild(ul);
+  }
+  return c;
+}
+function render(){
+  const id=location.hash.slice(1),app=APPS.find(a=>a.id===id)||APPS[0];
+  const tabs=$('tabs');tabs.textContent='';
+  APPS.forEach(a=>{const l=document.createElement('a');l.className='tab'+(a===app?' active':'');l.href='#'+a.id;l.textContent=a.emoji+' '+a.name;tabs.appendChild(l)});
+  $('logo').textContent=app.emoji;$('appname').textContent=app.name;$('apptag').textContent=app.tag;
+  document.title=app.name+' – APK Downloads';
+  $('latest').textContent='';$('all').textContent='';
+  const V=app.versions;
+  if(V.length){
+    $('latest').appendChild(card(V[0],true));
+    V.slice(1).forEach(x=>$('all').appendChild(card(x,false)));
+    if(V.length===1){const p=document.createElement('p');p.className='meta';p.textContent='Abhi sirf ek version hai. Naye versions yahan judte rahenge.';$('all').appendChild(p)}
+  }
+}
+addEventListener('hashchange',render);render();
+$('share').onclick=async()=>{
+  try{
+    if(navigator.share){await navigator.share({title:document.title,url:location.href})}
+    else{await navigator.clipboard.writeText(location.href);$('share').textContent='Link copy ho gaya'}
+  }catch(e){}
+};
+$('theme').onclick=()=>{
+  const r=document.documentElement,dark=matchMedia('(prefers-color-scheme: dark)').matches;
+  const cur=r.getAttribute('data-theme')||(dark?'dark':'light');
+  r.setAttribute('data-theme',cur==='dark'?'light':'dark');
+};
+</script>
+</body>
+</html>
